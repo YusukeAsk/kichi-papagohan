@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>焦がしねぎ味噌</title>
+<meta name="description" content="下仁田ネギの青い部分を焼き色が付くまで炒めて、味噌で練ったご飯のお供。">
+<style>
+  :root {
+    --bg: #faf6ef;
+    --card: #ffffff;
+    --ink: #3a2f28;
+    --sub: #7a6a5e;
+    --accent: #8a5a2b;
+    --accent-soft: #f3e7d6;
+    --green: #5a8a4a;
+    --green-soft: #e8f1e3;
+    --line: #eadfd2;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Maru Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    line-height: 1.8;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+
+  header { text-align: center; margin-bottom: 28px; }
+  .tag {
+    display: inline-block; font-size: 12px; letter-spacing: .1em;
+    color: var(--accent); background: var(--accent-soft);
+    padding: 4px 12px; border-radius: 99px; margin-bottom: 12px;
+  }
+  h1 { font-size: clamp(22px, 5vw, 30px); line-height: 1.4; margin: 0 0 14px; }
+  .lead { color: var(--sub); margin: 0; font-size: 15px; }
+
+  .texture {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+    margin: 24px 0 8px;
+  }
+  .texture div {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 12px 8px; text-align: center; font-size: 13px; color: var(--sub);
+  }
+  .texture b { display: block; font-size: 15px; color: var(--ink); }
+
+  section {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 22px 22px 18px; margin-top: 20px;
+  }
+  h2 {
+    font-size: 18px; margin: 0 0 14px; display: flex; align-items: center; gap: 8px;
+  }
+  h2::before {
+    content: ""; width: 6px; height: 20px; border-radius: 3px; background: var(--accent);
+  }
+  h3 { font-size: 14px; color: var(--sub); margin: 18px 0 6px; font-weight: 600; }
+
+  /* 人数 */
+  .servings {
+    display: flex; align-items: center; justify-content: space-between;
+    background: var(--accent-soft); border-radius: 10px; padding: 10px 14px; margin-bottom: 8px;
+  }
+  .servings span { font-size: 14px; }
+  .stepper { display: flex; align-items: center; gap: 10px; }
+  .stepper button {
+    width: 34px; height: 34px; border-radius: 50%; border: none;
+    background: var(--accent); color: #fff; font-size: 18px; cursor: pointer;
+  }
+  .stepper button:disabled { opacity: .35; cursor: default; }
+  .stepper output { font-weight: 700; min-width: 3.5em; text-align: center; }
+  .note-small { font-size: 12px; color: var(--sub); margin: 0 0 6px; }
+
+  /* 材料 */
+  ul.ing { list-style: none; margin: 0; padding: 0; }
+  ul.ing li {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 2px; border-bottom: 1px dashed var(--line); cursor: pointer;
+    user-select: none;
+  }
+  ul.ing li:last-child { border-bottom: none; }
+  ul.ing input { width: 18px; height: 18px; accent-color: var(--green); flex-shrink: 0; }
+  ul.ing .name { flex: 1; }
+  ul.ing .name small { color: var(--sub); font-size: 12px; }
+  ul.ing .amt { font-weight: 700; white-space: nowrap; }
+  ul.ing li.done .name, ul.ing li.done .amt { color: #b5a99d; text-decoration: line-through; }
+
+  /* 手順 */
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; }
+  ol.steps li {
+    counter-increment: s; position: relative;
+    padding: 4px 0 18px 46px;
+  }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 4px;
+    width: 32px; height: 32px; border-radius: 50%;
+    background: var(--accent); color: #fff; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  ol.steps li.kid::before { background: var(--green); }
+  ol.steps li.checked::before { background: #9c9188; content: "✓"; }
+  ol.steps .ttl { font-weight: 700; display: block; cursor: pointer; }
+  ol.steps p { margin: 4px 0 0; font-size: 15px; }
+  .q { font-weight: 700; color: var(--accent); }
+  .qk { font-weight: 700; color: var(--green); }
+  .kid-box {
+    margin-top: 6px; background: var(--green-soft); border-radius: 10px;
+    padding: 8px 12px; font-size: 14px;
+  }
+  .timer {
+    margin-top: 8px; display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--accent); color: var(--accent); background: #fff;
+    border-radius: 99px; padding: 4px 14px; font-size: 14px; cursor: pointer;
+    font-family: inherit;
+  }
+  .timer.running { background: var(--accent); color: #fff; }
+  .timer.finished { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* 子ども向けポイント */
+  .kids { background: var(--green-soft); border-color: #cfe1c6; }
+  .kids h2::before { background: var(--green); }
+  .point { margin: 0 0 14px; }
+  .point:last-child { margin-bottom: 0; }
+  .point b { display: block; }
+  .tare-bar { display: flex; gap: 10px; margin: 8px 0 4px; }
+  .tare-bar div {
+    flex: 1; background: #fff; border-radius: 10px; padding: 10px; text-align: center; font-size: 13px;
+  }
+  .tare-bar .meter { height: 8px; border-radius: 4px; background: #eee; margin: 6px 0 4px; overflow: hidden; }
+  .tare-bar .meter i { display: block; height: 100%; background: var(--accent); }
+
+  ul.plain { margin: 0; padding-left: 1.2em; }
+  ul.plain li { margin-bottom: 4px; }
+
+  footer { text-align: center; color: var(--sub); font-size: 12px; margin-top: 32px; }
+
+  @media print {
+    body { background: #fff; }
+    .stepper button, .timer { display: none; }
+    section { break-inside: avoid; }
+  }
+
+  /* パパごはんへの帰り道 */
+  .back {
+    display: inline-flex; align-items: center; gap: 6px;
+    margin-bottom: 20px; padding: 8px 18px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 99px;
+    color: var(--ink); font-size: 14px; text-decoration: none; letter-spacing: .05em;
+  }
+  .back:hover { border-color: var(--sub); }
+  footer .back { margin: 16px 0 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">← 献立帳にもどる</a>
+
+  <header>
+    <div class="tag">ご飯のお供 ・ 下仁田ネギ × 味噌</div>
+    <h1>焦がしねぎ味噌</h1>
+    <p class="lead">下仁田ネギの青い部分を、ごま油で焼き色が付くまで炒めて、味噌で練りました。<br>
+    <strong>しんなりして少し焼き色が付くまで、しっかり炒める</strong>のがポイントです。</p>
+    <div class="texture">
+      <div><b>ご飯</b>のせるだけで一品</div>
+      <div><b>焼いた豆腐</b>にのせて</div>
+      <div><b>おにぎり</b>の具にも</div>
+    </div>
+  </header>
+
+  <section>
+    <h2>材料</h2>
+    <div class="servings">
+      <span>ネギの本数</span>
+      <div class="stepper">
+        <button type="button" id="minus" aria-label="減らす">−</button>
+        <output id="srv">2本分</output>
+        <button type="button" id="plus" aria-label="増やす">＋</button>
+      </div>
+    </div>
+    <p class="note-small">基本は下仁田ネギ2本分（青い部分 約150g）です。タップすると材料にチェックを付けられます。</p>
+
+    <h3>ネギ</h3>
+    <ul class="ing" id="ing-negi"></ul>
+
+    <h3>調味料</h3>
+    <ul class="ing" id="ing-seasoning"></ul>
+  </section>
+
+  <section>
+    <h2>作り方</h2>
+    <ol class="steps">
+      <li>
+        <span class="ttl">青い部分を刻んで炒める</span>
+        <p>下仁田ネギの青い部分を刻みます。フライパンにごま油を入れ、<span class="q">中火</span>で炒めます。</p>
+      </li>
+      <li>
+        <span class="ttl">焼き色が付くまで</span>
+        <p>しんなりして<span class="q">少し焼き色が付くまで、5分ほど</span>炒めます。</p>
+        <button type="button" class="timer" data-sec="300">⏱ 5:00 タイマー</button>
+      </li>
+      <li>
+        <span class="ttl">味噌を加えて練る</span>
+        <p>味噌・みりん・砂糖を加え、水分を飛ばしながら<span class="q">1〜2分</span>練ったら完成です。</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="kids">
+    <h2>子どもと食べるなら</h2>
+    <p class="point"><b>味噌を少なめに、すりごまを足す</b>味がまろやかになって、子どもも食べやすくなります。</p>
+  </section>
+
+  <section>
+    <h2>知っておきたいこと</h2>
+    <ul class="plain">
+      <li>保存は<strong>冷蔵で1週間くらい</strong>が目安です。</li>
+    </ul>
+  </section>
+
+  <footer>2026/12/11<br><a class="back" href="/">← 献立帳にもどる</a></footer>
+</div>
+
+<script>
+  // 材料データ（基本 ネギ2本分）
+  // unit: g / tbsp / tsp（amt が [下限, 上限] なら「〜」で表記）
+  const BASE = 2;
+  const ING = {
+    "ing-negi": [
+      { name: "下仁田ネギの青い部分", note: "刻む", amt: 150, unit: "g" }
+    ],
+    "ing-seasoning": [
+      { name: "ごま油", amt: 1, unit: "tbsp" },
+      { name: "味噌", amt: 2, unit: "tbsp" },
+      { name: "みりん", amt: 1, unit: "tbsp" },
+      { name: "砂糖", amt: [1, 2], unit: "tsp" }
+    ]
+  };
+
+  // 小さじは 1/4 刻み、それ以外は 1/2 刻みで表記
+  function frac(v, step) {
+    const r = Math.round(v / step) * step;
+    const whole = Math.floor(r + 1e-9);
+    const rest = Math.round((r - whole) * 4);
+    const parts = { 1: "1/4", 2: "1/2", 3: "3/4" };
+    if (whole === 0) return parts[rest] || "1/4";
+    return rest ? `${whole}と${parts[rest]}` : `${whole}`;
+  }
+
+  function one(v, unit) {
+    switch (unit) {
+      case "g": return `約${Math.round(v / 5) * 5}g`;
+      case "tbsp": return `大さじ${frac(v, 0.5)}`;
+      case "tsp": return `小さじ${frac(v, 0.25)}`;
+    }
+    return v;
+  }
+
+  function fmt(item, n) {
+    const k = n / BASE;
+    if (Array.isArray(item.amt)) {
+      const lo = one(item.amt[0] * k, item.unit);
+      const hi = one(item.amt[1] * k, item.unit).replace(/^(大さじ|小さじ)/, "");
+      return `${lo}〜${hi}`;
+    }
+    return one(item.amt * k, item.unit);
+  }
+
+  let servings = BASE;
+  const out = document.getElementById("srv");
+
+  function render() {
+    out.textContent = `${servings}本分`;
+    document.getElementById("minus").disabled = servings <= 1;
+    document.getElementById("plus").disabled = servings >= 4;
+    for (const [id, list] of Object.entries(ING)) {
+      const ul = document.getElementById(id);
+      const checked = [...ul.querySelectorAll("input")].map(c => c.checked);
+      ul.innerHTML = "";
+      list.forEach((item, i) => {
+        const li = document.createElement("li");
+        const cb = document.createElement("input");
+        cb.type = "checkbox";
+        cb.checked = !!checked[i];
+        li.classList.toggle("done", cb.checked);
+        const nm = document.createElement("span");
+        nm.className = "name";
+        nm.innerHTML = item.name + (item.note ? `<br><small>${item.note}</small>` : "");
+        const am = document.createElement("span");
+        am.className = "amt";
+        am.textContent = fmt(item, servings);
+        li.append(cb, nm, am);
+        li.addEventListener("click", e => {
+          if (e.target !== cb) cb.checked = !cb.checked;
+          li.classList.toggle("done", cb.checked);
+        });
+        ul.appendChild(li);
+      });
+    }
+  }
+
+  document.getElementById("minus").onclick = () => { if (servings > 1) { servings--; render(); } };
+  document.getElementById("plus").onclick = () => { if (servings < 4) { servings++; render(); } };
+  render();
+
+  // 手順のタイトルをタップで完了マーク
+  document.querySelectorAll("ol.steps .ttl").forEach(t => {
+    t.addEventListener("click", () => t.parentElement.classList.toggle("checked"));
+  });
+
+  // タイマー
+  function mmss(s) { return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+  function beep() {
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      [0, 0.4, 0.8].forEach(t => {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+        g.gain.setValueAtTime(0.25, ctx.currentTime + t);
+        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + t + 0.3);
+        o.start(ctx.currentTime + t); o.stop(ctx.currentTime + t + 0.3);
+      });
+    } catch (e) {}
+  }
+  document.querySelectorAll(".timer").forEach(btn => {
+    const total = +btn.dataset.sec;
+    let left = total, id = null;
+    const label = () => `⏱ ${mmss(left)} タイマー`;
+    btn.addEventListener("click", () => {
+      if (btn.classList.contains("finished")) {
+        btn.classList.remove("finished"); left = total; btn.textContent = label(); return;
+      }
+      if (id) {
+        clearInterval(id); id = null; btn.classList.remove("running");
+        btn.textContent = `⏸ ${mmss(left)}（再開）`; return;
+      }
+      btn.classList.add("running");
+      btn.textContent = `▶ ${mmss(left)}`;
+      id = setInterval(() => {
+        left--;
+        btn.textContent = `▶ ${mmss(left)}`;
+        if (left <= 0) {
+          clearInterval(id); id = null;
+          btn.classList.remove("running"); btn.classList.add("finished");
+          btn.textContent = "✓ できあがり（タップでリセット）";
+          beep();
+        }
+      }, 1000);
+    });
+  });
+</script>
+</body>
+</html>
